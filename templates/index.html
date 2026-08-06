@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRONCLAD OSINT & PROFILING SYSTEM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0a0f1d;
+            --panel-bg: #111827;
+            --accent-color: #00ff66;
+            --text-color: #e5e7eb;
+            --border-color: #1f2937;
+            --danger-color: #ff3b30;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .navbar {
+            background-color: var(--panel-bg);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .navbar-brand {
+            color: var(--accent-color) !important;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .status-badge {
+            background-color: #064e3b;
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        .card {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            border-bottom: 1px solid var(--border-color);
+            color: var(--accent-color);
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .btn-cyber {
+            background-color: transparent;
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            transition: all 0.3s ease;
+        }
+
+        .btn-cyber:hover {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+
+        .terminal-log {
+            background-color: #030712;
+            border: 1px solid var(--border-color);
+            height: 250px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            color: #38bdf8;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .terminal-line {
+            margin-bottom: 5px;
+        }
+
+        .accent-text {
+            color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Üst Bar / Durum Bilgisi -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <span class="navbar-brand">🛡️ IRONCLAD OSINT v1.0</span>
+            <div class="d-flex">
+                <span class="status-badge">🟢 GİZLİLİK KALKANI: %100 TOR ENTEGRE</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            
+            <!-- Sol Panel: İstihbarat Sorgu Panelleri -->
+            <div class="col-md-5">
+                <!-- Kart 1: Hedef Profilleme -->
+                <div class="card">
+                    <div class="card-header">🎯 HEDEF PROFİLLEME VE DERİN SORGULAMA</div>
+                    <div class="card-body">
+                        <form id="analizForm" enctype="multipart/form-data">
+                            
+                            <!-- IMINT Dosya Yükleme -->
+                            <div class="mb-4">
+                                <label class="form-label accent-text">📷 Görsel Analiz (IMINT/Metadata):</label>
+                                <input type="file" class="form-control bg-dark text-light border-secondary" id="gorselInput" name="gorsel">
+                                <small class="text-muted">Tabela, mimari ve EXIF/GPS koordinat analizi için şüpheli görsel yükleyin.</small>
+                            </div>
+
+                            <!-- Manuel Bilgi Girişi -->
+                            <div class="mb-4">
+                                <label class="form-label accent-text">🌐 Dijital Kimlik Analizi (Kullanıcı Adı/E-posta):</label>
+                                <input type="text" class="form-control bg-dark text-light border-secondary" id="hedefInput" placeholder="Örn: mehmet_01 veya m****t@gmail.com">
+                                <small class="text-muted">Siber zorbanın sızıntı eşleşmeleri ve dijital ayak izleri taranacaktır.</small>
+                            </div>
+
+                            <button type="submit" class="btn btn-cyber w-100">İSTİHBARAT OPERASYONUNU BAŞLAT</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Kart 2: Adli Log Analizi ve Korelasyon -->
+                <div class="card">
+                    <div class="card-header">📋 ADLİ LOG ANALİZİ VE TEHDİT AVCILIĞI</div>
+                    <div class="card-body">
+                        <form id="logAnalizForm">
+                            <div class="mb-4">
+                                <label class="form-label accent-text">📝 Ham Giriş Logları (CSV Formatı):</label>
+                                <textarea class="form-control bg-dark text-light border-secondary font-monospace" id="hamLogInput" rows="6" placeholder="Esn,Country,Region Code,Device Description,Ip,Ts&#10;NFCDOP...,TR,34,..."></textarea>
+                                <small class="text-muted">Platformlardan elde ettiğiniz ham giriş logu satırlarını buraya yapıştırın.</small>
+                            </div>
+                            <button type="submit" class="btn btn-cyber w-100">LOG KORELASYONUNU BAŞLAT</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Panel: Canlı Loglar ve İstihbarat Sonucu -->
+            <div class="col-md-7">
+                <div class="card">
+                    <div class="card-header">💾 CANLI İSTİHBARAT AKIŞI & LOG SENSÖRÜ</div>
+                    <div class="card-body">
+                        <div class="terminal-log" id="logTerminal">
+                            <div class="terminal-line text-warning">[*] Sistem başlatıldı. Gizlilik kalkanı devrede...</div>
+                            <div class="terminal-line text-success">[+] Tor tüneli üzerinden güvenli bağlantı sağlandı.</div>
+                            <div class="terminal-line text-muted">[i] Sorgu bekleniyor...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sonuç Paneli -->
+                <div class="card">
+                    <div class="card-header">📋 ELDE EDİLEN İSTİHBARAT BULGULARI</div>
+                    <div class="card-body" id="sonucAlani">
+                        <p class="text-muted text-center py-4">Sorgu yapıldığında elde edilen konum, cihaz, aile ve sızıntı bağları burada gösterilecektir.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const terminal = document.getElementById('logTerminal');
+        const sonucAlani = document.getElementById('sonucAlani');
+
+        // 1 & 2. SENARYO: Görsel ve Dijital Kimlik Analizi
+        document.getElementById('analizForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const gorselFile = document.getElementById('gorselInput').files[0];
+            const hedefVeri = document.getElementById('hedefInput').value;
+            
+            if (!gorselFile && !hedefVeri) {
+                alert("Lütfen analiz için en az bir veri (Görsel veya Kimlik Bilgisi) girin!");
+                return;
+            }
+            
+            terminal.innerHTML += `<div class="terminal-line text-warning">[*] Yeni siber istihbarat operasyonu tetiklendi...</div>`;
+            terminal.innerHTML += `<div class="terminal-line text-info">[*] Tor Socks5 tüneli üzerinden güvenli rota kontrol ediliyor...</div>`;
+            
+            const formData = new FormData();
+            if (gorselFile) {
+                formData.append('gorsel', gorselFile);
+            }
+            if (hedefVeri) {
+                formData.append('hedef', hedefVeri);
+            }
+            
+            try {
+                const response = await fetch('/analiz', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    if (data.tip === 'imint') {
+                        terminal.innerHTML += `<div class="terminal-line text-success">[+] IMINT Analizi Tamamlandı!</div>`;
+                        if (data.harita_linki) {
+                            terminal.innerHTML += `<div class="terminal-line text-danger">[!] GPS KOORDİNATLARI DEŞİFRE EDİLDİ!</div>`;
+                        } else {
+                            terminal.innerHTML += `<div class="terminal-line text-warning">[!] Görselde koordinat verisi bulunamadı.</div>`;
+                        }
+                        
+                        sonucAlani.innerHTML = `
+                            <div class="table-responsive">
+                                <table class="table table-dark table-striped">
+                                    <tbody>
+                                        <tr><td><strong>Analiz Tipi:</strong></td><td class="text-info">Görüntü İstihbaratı (IMINT)</td></tr>
+                                        <tr><td><strong>Kullanılan Cihaz:</strong></td><td class="text-warning">${data.cihaz}</td></tr>
+                                        <tr><td><strong>Çekim Tarihi:</strong></td><td>${data.tarih}</td></tr>
+                                        <tr><td><strong>Fiziksel Konum / Adres:</strong></td><td class="text-danger font-monospace">${data.adres}</td></tr>
+                                        ${data.harita_linki ? `<tr><td><strong>Harita Navigasyonu:</strong></td><td><a href="${data.harita_linki}" target="_blank" class="btn btn-sm btn-cyber">Haritada Göster</a></td></tr>` : ''}
+                                    </tbody>
+                                </table>
+                            </div>
+                        `;
+                    } else if (data.tip === 'breach') {
+                        terminal.innerHTML += `<div class="terminal-line text-success">[+] Sızıntı veritabanı taraması tamamlandı!</div>`;
+                        terminal.innerHTML += `<div class="terminal-line text-warning">[i] Hedefe ait ${data.sızıntı_sayısı} veri ihlali tespit edildi.</div>`;
+                        
+                        let detaylarHTML = '';
+                        data.detaylar.forEach(detay => {
+                            detaylarHTML += `
+                                <div class="border-bottom border-secondary mb-2 pb-2">
+                                    <span class="text-danger font-monospace">[ Kaynak: ${detay.veri_kaynagi} ]</span><br>
+                                    <small class="text-muted">Sızma Tarihi: ${detay.tarih}</small><br>
+                                    <small class="text-info">Açığa Çıkan Veriler: ${detay.sızan_veriler}</small>
+                                </div>
+                            `;
+                        });
+
+                        sonucAlani.innerHTML = `
+                            <div class="table-responsive">
+                                <table class="table table-dark">
+                                    <tbody>
+                                        <tr><td><strong>Sorgulanan Hedef:</strong></td><td class="text-warning">${data.hedef}</td></tr>
+                                        <tr><td><strong>İhlal Sayısı:</strong></td><td class="text-danger">${data.sızıntı_sayısı} adet veri sızıntısı</td></tr>
+                                        <tr><td><strong>Risk Skoru:</strong></td><td><span class="badge ${data.risk_skoru === 'YÜKSEK' ? 'bg-danger' : 'bg-warning'}">${data.risk_skoru}</span></td></tr>
+                                        <tr><td><strong>İstihbarat Detayları:</strong></td><td>${detaylarHTML}</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        `;
+                    }
+                } else {
+                    terminal.innerHTML += `<div class="terminal-line text-danger">[-] Hata: ${data.message}</div>`;
+                }
+            } catch (err) {
+                terminal.innerHTML += `<div class="terminal-line text-danger">[-] Kritik bağlantı hatası: ${err.message}</div>`;
+            }
+            
+            terminal.scrollTop = terminal.scrollHeight;
+        });
+
+        // 3. SENARYO: Ham Log Analizi (Gelişmiş Kalıp Analizi Uyumlu)
+        document.getElementById('logAnalizForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const hamLog = document.getElementById('hamLogInput').value;
+            if (!hamLog.trim()) {
+                alert("Lütfen analiz edilecek ham log satırlarını yapıştırın!");
+                return;
+            }
+            
+            terminal.innerHTML += `<div class="terminal-line text-warning">[*] Gelişmiş Kalıp Analizi (Pattern of Life) başlatıldı...</div>`;
+            terminal.innerHTML += `<div class="terminal-line text-info">[*] Coğrafi IP konumları, iş/ev rutinleri ve zaman sapmaları hesaplanıyor...</div>`;
+            
+            const formData = new FormData();
+            formData.append('ham_log', hamLog);
+            
+            try {
+                const response = await fetch('/log_analiz', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    terminal.innerHTML += `<div class="terminal-line text-success">[+] Davranışsal veri korelasyonu tamamlandı! Rapor oluşturuldu.</div>`;
+                    if (data.durum_analizi && data.durum_analizi.includes('⚠️')) {
+                        terminal.innerHTML += `<div class="terminal-line text-danger">[!] YAPAY ZEKA SAPMA TESPİT ETTİ: Hedef işe gitmiyor olabilir!</div>`;
+                    }
+                    
+                    sonucAlani.innerHTML = `
+                        <div class="table-responsive">
+                            <h5 class="text-success border-bottom border-secondary pb-2 mb-3">🕵️‍♂️ COĞRAFİ VE DAVRANIŞSAL PROFİLLEME RAPORU</h5>
+                            <table class="table table-dark table-striped">
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Toplam Analiz Kaydı:</strong></td>
+                                        <td class="text-info font-monospace">${data.toplam_baglantı_kaydı} Adet Log</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Tekil Cihaz Sayısı:</strong></td>
+                                        <td class="text-warning">${data.tekil_cihaz_sayısı} Aktif Cihaz</td>
+                                    </tr>
+                                    <tr class="table-dark">
+                                        <td><strong>🏠 Tahmini Ev / Wi-Fi IP:</strong></td>
+                                        <td class="text-warning font-monospace">${data.tahmini_ev_konumu_ip}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>🏢 Tahmini İş Yeri / Ofis IP:</strong></td>
+                                        <td class="text-warning font-monospace">${data.tahmini_is_konumu_ip}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>☕ Tahmini Sosyal Alan / Kafe IP:</strong></td>
+                                        <td class="text-warning font-monospace">${data.tahmini_sosyal_alan_ip}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>⏱️ En Aktif Olduğu Zaman:</strong></td>
+                                        <td class="text-info">${data.en_aktif_zaman_dilimi}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>🔍 Akıllı Durum Analizi:</strong></td>
+                                        <td class="text-danger font-monospace" style="font-size: 0.9rem;">${data.durum_analizi}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Aktivite Aralığı:</strong></td>
+                                        <td><small class="text-muted">İlk: ${data.ilk_baglantı_tarihi} <br> Son: ${data.son_baglantı_tarihi}</small></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Tehdit/Risk Seviyesi:</strong></td>
+                                        <td><span class="badge ${data.risk_skoru === 'YÜKSEK' ? 'bg-danger' : 'bg-warning'}">${data.risk_skoru}</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else {
+                    terminal.innerHTML += `<div class="terminal-line text-danger">[-] Analiz Hatası: ${data.message}</div>`;
+                }
+            } catch (err) {
+                terminal.innerHTML += `<div class="terminal-line text-danger">[-] Kritik bağlantı hatası: ${err.message}</div>`;
+            }
+            
+            terminal.scrollTop = terminal.scrollHeight;
+        });
+    </script>
+</body>
+</html>

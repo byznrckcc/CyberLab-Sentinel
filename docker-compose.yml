@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  tor_service:
+    image: dperson/torproxy:latest
+    container_name: tor_service
+    # Konfigürasyonu bozan ek parametreyi çöpe attık, sade ve kararlı hale getirdik:
+    ports:
+      - "127.0.0.1:9050:9050"
+    restart: always
+    networks:
+      - secure_intel_network
+
+  intelligence_web:
+    build: .
+    container_name: intelligence_web
+    restart: always
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      - tor_service
+    env_file:
+      - .env
+    environment:
+      - TOR_PROXY=socks5h://tor_service:9050
+      - FLASK_ENV=development
+    volumes:
+      - .:/app
+    networks:
+      - secure_intel_network
+
+networks:
+  secure_intel_network:
+    driver: bridge
